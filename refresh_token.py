@@ -175,6 +175,15 @@ def find_runtime():
             return os.path.abspath(override)
         raise SystemExit("WORKBUDDY_EXE 指向的文件不存在")
     home = os.path.expanduser("~")
+    # macOS：优先探测 WorkBuddy.app 内的 Electron 可执行文件
+    if sys.platform == "darwin":
+        mac_candidates = [
+            "/Applications/WorkBuddy.app/Contents/MacOS/Electron",
+            os.path.join(home, "Applications", "WorkBuddy.app", "Contents", "MacOS", "Electron"),
+        ]
+        for path in mac_candidates:
+            if os.path.isfile(path):
+                return os.path.abspath(path)
     local = os.environ.get("LOCALAPPDATA") or os.path.join(home, "AppData", "Local")
     candidates = [os.path.join(local, "Programs", "WorkBuddy", "WorkBuddy.exe")]
     for name in ("ProgramFiles", "ProgramFiles(x86)"):
